@@ -1,0 +1,11 @@
+# docker compose up --build   ->  http://localhost:8080
+# The openrouteservice key is read from .env (ORS_API_KEY=...), which is never copied into the image.
+services:
+  woodmiles:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped

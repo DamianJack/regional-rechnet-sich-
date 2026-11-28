@@ -1,0 +1,14 @@
+.env
+.git
+.venv
+.venv-desktop
+build
+dist
+docs
+tests
+scripts
+data/raw
+data/processed
+data/outputs
+**/__pycache__
+*.DS_Store

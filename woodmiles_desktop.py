@@ -141,6 +141,26 @@ class Api:
         self._web = None
         self._inputs = None
 
+    # ---------------- storage (the web version overrides these: one store per visitor) -----
+    def _user_settings(self) -> dict:
+        return _read_json(SETTINGS_FILE, {})
+
+    def _store_settings(self, s: dict) -> None:
+        _write_json(SETTINGS_FILE, s)
+
+    def _history(self) -> list:
+        return _read_json(HISTORY_FILE, [])
+
+    def _store_history(self, h: list) -> None:
+        _write_json(HISTORY_FILE, h)
+
+    def _purchases_df(self) -> pd.DataFrame:
+        p = HOME / "inputs" / "purchases.csv"
+        return pd.read_csv(p if p.exists() else RES / "data" / "inputs" / "purchases_template.csv")
+
+    def _store_purchases(self, df: pd.DataFrame) -> None:
+        df.to_csv(HOME / "inputs" / "purchases.csv", index=False)
+
     # ---------------- settings -----------------------------------------------------------
     def _settings(self) -> dict:
         prices = load_co2_prices()
@@ -152,7 +172,7 @@ class Api:
             "threshold_km": config.REGIONAL_THRESHOLD_KM,
             "transport_mode": config.DEFAULT_TRANSPORT_MODE,
         }
-        s.update({k: v for k, v in _read_json(SETTINGS_FILE, {}).items() if v not in (None, "")})
+        s.update({k: v for k, v in self._user_settings().items() if v not in (None, "")})
         return s
 
     def _key(self) -> str:
@@ -160,7 +180,7 @@ class Api:
 
     @safe
     def save_settings(self, data):
-        cur = _read_json(SETTINGS_FILE, {})
+        cur = dict(self._user_settings())
         for k in ("market_price", "climate_price", "radius_km", "threshold_km"):
             if k in data:
                 cur[k] = float(data[k])
@@ -168,7 +188,7 @@ class Api:
             cur["transport_mode"] = data["transport_mode"]
         if "ors_api_key" in data and "•" not in data["ors_api_key"]:
             cur["ors_api_key"] = data["ors_api_key"].strip()
-        _write_json(SETTINGS_FILE, cur)
+        self._store_settings(cur)
         return self._public_settings()
 
     def _public_settings(self):
@@ -200,7 +220,7 @@ class Api:
             "suppliers": [{"value": v, "label": lab, "hint": h} for v, lab, h in SUPPLIERS],
             "volumes": VOLUMES,
             "settings": self._public_settings(),
-            "history": _read_json(HISTORY_FILE, [])[:8],
+            "history": self._history()[:8],
             "data_folder": str(HOME),
         }
 
@@ -281,17 +301,17 @@ class Api:
         return out
 
     def _remember(self, r):
-        hist = _read_json(HISTORY_FILE, [])
+        hist = self._history()
         entry = {"material": r["material"], "volume": r["volume"], "from": r["current"]["location"],
                  "regional": r["regional"]["name"], "co2_saved": round(r["co2_saved"], 2),
                  "pays_off": r["pays_off"], "break_even": round(r["break_even_climate"], 2),
                  "price_difference": round(r["price_difference"], 2),
                  "when": pd.Timestamp.now().strftime("%d %b %Y, %H:%M")}
-        _write_json(HISTORY_FILE, ([entry] + hist)[:20])
+        self._store_history(([entry] + hist)[:20])
 
     @safe
     def clear_history(self):
-        _write_json(HISTORY_FILE, [])
+        self._store_history([])
         return {"ok": True}
 
     # ---------------- sawmill explorer page -----------------------------------------------
@@ -321,10 +341,7 @@ class Api:
     # ---------------- badge page ---------------------------------------------------------
     @safe
     def get_purchases(self):
-        p = HOME / "inputs" / "purchases.csv"
-        if not p.exists():
-            p = RES / "data" / "inputs" / "purchases_template.csv"
-        df = pd.read_csv(p)
+        df = self._purchases_df()
         return [{"material_id": r["material_id"], "volume": float(r["annual_volume_m3"]),
                  "supplier": r["supplier_location"], "name": r.get("supplier_name", ""),
                  "price": float(r["price_eur_per_m3"])} for _, r in df.iterrows()]
@@ -349,10 +366,9 @@ class Api:
             out.append({**r, "material": materials.loc[r["material_id"], "label"], "road_km": round(route.km, 1),
                         "co2": round(emissions.co2_tonnes(t, route.km, g), 3),
                         "regional": route.km < float(threshold_km)})
-        pd.DataFrame([{"material_id": r["material_id"], "annual_volume_m3": r["volume"],
-                       "supplier_name": r.get("name", ""), "supplier_location": r["supplier"],
-                       "price_eur_per_m3": r["price"]} for r in rows]).to_csv(HOME / "inputs" / "purchases.csv",
-                                                                              index=False)
+        self._store_purchases(pd.DataFrame([{"material_id": r["material_id"], "annual_volume_m3": r["volume"],
+                                             "supplier_name": r.get("name", ""), "supplier_location": r["supplier"],
+                                             "price_eur_per_m3": r["price"]} for r in rows]))
         if not out:
             raise PipelineError("None of the supplier locations could be found.")
         df = pd.DataFrame([{"annual_volume_m3": r["volume"], "road_km": r["road_km"]} for r in out])

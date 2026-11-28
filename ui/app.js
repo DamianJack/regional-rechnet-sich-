@@ -19,15 +19,17 @@ const eur = (x, d = 0) => `${fmt(x, d)} €`;
 const sign = (x, d = 2) => (x > 0 ? "+" : x < 0 ? "−" : "±") + fmt(Math.abs(x), d);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Desktop: pywebview's bridge. Web/Docker version: window.WM_API from web-mode.js.
 function apiReady() {
   return new Promise((resolve) => {
-    if (window.pywebview && window.pywebview.api) return resolve();
+    if (window.WM_API || (window.pywebview && window.pywebview.api)) return resolve();
     window.addEventListener("pywebviewready", () => resolve(), { once: true });
   });
 }
 async function api(name, ...args) {
   await apiReady();
-  const res = await window.pywebview.api[name](...args);
+  const bridge = window.WM_API || window.pywebview.api;
+  const res = await bridge[name](...args);
   if (res && res.error) throw new Error(res.error);
   return res;
 }
