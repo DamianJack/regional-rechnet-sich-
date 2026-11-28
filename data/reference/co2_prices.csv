@@ -1,0 +1,5 @@
+price_id,label,eur_per_t,year,source
+behg_2026_max,National CO2 price (BEHG) - upper bound of 2026 corridor,65,2026,"BEHG price corridor 2026: 55-65 EUR/t (Bundestag, 3rd BEHG amendment)"
+behg_2026_min,National CO2 price (BEHG) - lower bound of 2026 corridor,55,2026,"BEHG price corridor 2026: 55-65 EUR/t (Bundestag, 3rd BEHG amendment)"
+uba_climate_cost_2026,UBA climate cost (1 % pure time preference),350,2026,"UBA Handbuch Umweltkosten - Methodenkonvention 4.0 (2026), EUR2025 per t CO2"
+uba_climate_cost_2026_0pct,UBA climate cost (0 % pure time preference),1000,2026,"UBA Handbuch Umweltkosten - Methodenkonvention 4.0 (2026), EUR2025 per t CO2"

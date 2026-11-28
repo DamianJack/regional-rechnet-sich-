@@ -1,0 +1,5 @@
+# Desktop app (Windows .exe and macOS .app). The Streamlit app (app.py) is not needed for it.
+pywebview>=6.0
+pandas>=2.0
+requests>=2.31
+python-dotenv>=1.0

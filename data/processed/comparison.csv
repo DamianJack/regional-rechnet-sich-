@@ -1,0 +1,3 @@
+Role,Supplier,Location,Road km (one way),Distance method,Tonne-km / year,CO2 t / year,CO2 cost @ 65 EUR/t (today),Climate cost @ 350 EUR/t (UBA),Price EUR/m3,Material cost EUR / year,Total incl. climate cost EUR
+Current supplier,Current supplier,"Växjö, Sweden",1116.0,openrouteservice (truck route),31470.0,3.178,206.6,1112.47,480.0,28800.0,29912.47
+Regional alternative,Gebr. Vater OHG,Zellingen,17.7,openrouteservice (truck route),499.0,0.05,3.27,17.63,500.0,30000.0,30017.63

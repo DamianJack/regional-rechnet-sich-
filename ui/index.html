@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoodMiles – Regional pays off</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================== SPLASH ============================== -->
+<div id="splash">
+  <svg class="scene" viewBox="0 0 720 260" aria-hidden="true">
+    <defs>
+      <linearGradient id="hillA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b6a41"/><stop offset="1" stop-color="#17402a"/></linearGradient>
+      <linearGradient id="hillB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#215435"/><stop offset="1" stop-color="#112f1f"/></linearGradient>
+    </defs>
+    <path class="sp-hill" d="M0 200 C120 140 220 150 330 180 C440 210 560 130 720 160 L720 260 L0 260Z" fill="url(#hillB)"/>
+    <path class="sp-hill h2" d="M0 225 C150 190 260 205 380 215 C500 225 600 190 720 205 L720 260 L0 260Z" fill="url(#hillA)"/>
+    <!-- road -->
+    <path class="sp-road" d="M20 232 C200 226 420 238 700 228" stroke="#6f4a26" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path class="sp-road-dash" d="M20 232 C200 226 420 238 700 228" stroke="#e3b980" stroke-width="1.6" fill="none" stroke-dasharray="10 12"/>
+    <!-- trees (grow) -->
+    <g fill="#4a9d64">
+      <path class="sp-tree" style="animation-delay:.55s" d="M90 214 l18 -46 l18 46z"/>
+      <path class="sp-tree" style="animation-delay:.7s" d="M126 218 l13 -34 l13 34z" fill="#3d8b56"/>
+      <path class="sp-tree" style="animation-delay:.9s" d="M250 220 l16 -40 l16 40z"/>
+      <path class="sp-tree" style="animation-delay:1.05s" d="M420 222 l20 -52 l20 52z" fill="#3d8b56"/>
+      <path class="sp-tree" style="animation-delay:1.2s" d="M458 224 l13 -32 l13 32z"/>
+      <path class="sp-tree" style="animation-delay:1.45s" d="M600 214 l18 -48 l18 48z" fill="#3d8b56"/>
+      <path class="sp-tree" style="animation-delay:1.6s" d="M636 216 l14 -36 l14 36z"/>
+    </g>
+    <!-- destination pin (workshop) -->
+    <g class="sp-pin" transform="translate(648 150)">
+      <path d="M0 0 a16 16 0 0 1 16 16 c0 12 -16 30 -16 30 s-16 -18 -16 -30 a16 16 0 0 1 16 -16z" fill="#e3b980"/>
+      <circle cx="0" cy="16" r="6" fill="#12331f"/>
+    </g>
+    <!-- truck with logs -->
+    <g class="sp-truck">
+      <g transform="translate(150 196)">
+        <ellipse class="sp-cloud" cx="-18" cy="22" rx="16" ry="10" fill="#9fb3a6"/>
+        <rect x="0" y="6" width="64" height="20" rx="3" fill="#8a5a2b"/>
+        <circle cx="12" cy="4" r="7" fill="#c99358" stroke="#6f4a26" stroke-width="1.5"/>
+        <circle cx="28" cy="4" r="7" fill="#c99358" stroke="#6f4a26" stroke-width="1.5"/>
+        <circle cx="44" cy="4" r="7" fill="#c99358" stroke="#6f4a26" stroke-width="1.5"/>
+        <circle cx="20" cy="-8" r="7" fill="#d4a26a" stroke="#6f4a26" stroke-width="1.5"/>
+        <circle cx="36" cy="-8" r="7" fill="#d4a26a" stroke="#6f4a26" stroke-width="1.5"/>
+        <path d="M66 2 h18 l10 12 v12 h-28z" fill="#2e7d4a"/>
+        <path d="M70 6 h12 l6 8 h-18z" fill="#bfe0c8"/>
+        <g class="sp-wheel"><circle cx="16" cy="28" r="7" fill="#1b211d"/><path d="M16 22 v12 M10 28 h12" stroke="#777" stroke-width="1.5"/></g>
+        <g class="sp-wheel"><circle cx="78" cy="28" r="7" fill="#1b211d"/><path d="M78 22 v12 M72 28 h12" stroke="#777" stroke-width="1.5"/></g>
+      </g>
+    </g>
+  </svg>
+  <div class="sp-title">
+    <h1>Wood<span>Miles</span></h1>
+    <p>Regional pays off</p>
+  </div>
+  <div class="sp-bar"><i></i></div>
+  <div class="sp-status" id="sp-status">Loading emission factors…</div>
+</div>
+
+<!-- ============================== APP ============================== -->
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2 L5 13 h4 l-3 5 h12 l-3 -5 h4z" fill="#fff"/><rect x="11" y="18" width="2" height="4" fill="#e3b980"/></svg></div>
+      <div><b>WoodMiles</b><small>Regional pays off</small></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-page="home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>Home</button>
+      <div class="nav-label">Analyse</div>
+      <button data-page="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="14" height="12" rx="1"/><path d="M15 8h4l4 4v4h-8z"/><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/></svg>New comparison</button>
+      <button data-page="sawmills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 14h5l-3 6h12l-3-6h5z"/><path d="M12 20v3"/></svg>Sawmill map</button>
+      <button data-page="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M8.5 13.5 7 22l5-3 5 3-1.5-8.5"/></svg>Regional badge</button>
+      <div class="nav-label">Info</div>
+      <button data-page="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/></svg>Data &amp; sources</button>
+      <button data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Settings</button>
+    </nav>
+    <div class="side-foot" id="side-foot"><span class="dot"></span>Checking route service…</div>
+  </aside>
+
+  <main class="main" id="main">
+
+    <!-- ============ HOME ============ -->
+    <section class="page active" id="page-home">
+      <div class="hero">
+        <h1>Make regional wood visible in euros and CO₂.</h1>
+        <p>Compare your current timber supplier with sawmills near your workshop: real truck routes, official UBA emission factors and the price premium regional wood can carry.</p>
+        <div class="row">
+          <button class="btn btn-primary btn-lg" data-go="compare">Start a comparison →</button>
+          <button class="btn btn-ghost btn-lg" data-go="sawmills">Explore sawmills</button>
+        </div>
+        <svg class="hero-art" viewBox="0 0 430 170" aria-hidden="true">
+          <path d="M0 150 C90 120 170 128 250 140 C330 152 380 120 430 128 L430 170 L0 170Z" fill="rgba(0,0,0,.14)"/>
+          <path d="M0 160 C120 150 260 165 430 152" stroke="rgba(227,185,128,.65)" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <g class="hero-trees" fill="rgba(191,224,200,.85)">
+            <path class="t" d="M40 150 l16 -44 l16 44z"/><path class="t" d="M74 152 l11 -30 l11 30z"/>
+            <path class="t" d="M190 146 l18 -50 l18 50z"/><path class="t" d="M226 150 l12 -32 l12 32z"/>
+            <path class="t" d="M330 140 l17 -48 l17 48z"/><path class="t" d="M366 144 l12 -34 l12 34z"/>
+          </g>
+          <g class="hero-truck"><g transform="translate(0 138)">
+            <rect x="0" y="4" width="34" height="11" rx="2" fill="#e3b980"/><circle cx="8" cy="3" r="4" fill="#c99358"/><circle cx="18" cy="3" r="4" fill="#c99358"/><circle cx="28" cy="3" r="4" fill="#c99358"/>
+            <path d="M36 2 h9 l6 7 v6 h-15z" fill="#fff"/><circle cx="9" cy="17" r="3.5" fill="#12331f"/><circle cx="42" cy="17" r="3.5" fill="#12331f"/>
+          </g></g>
+        </svg>
+      </div>
+
+      <div class="grid g3 steps3" style="margin-top:22px">
+        <div class="card"><div class="step-no">1</div><h3>You enter</h3><p class="sub" style="margin:0">Wood type, yearly volume, your current supplier and its price, and your workshop. All from dropdowns.</p></div>
+        <div class="card"><div class="step-no">2</div><h3>Data from the web</h3><p class="sub" style="margin:0">Sawmills from OpenStreetMap, truck routes from openrouteservice, emission factors from UBA.</p></div>
+        <div class="card"><div class="step-no">3</div><h3>Your result</h3><p class="sub" style="margin:0">Kilometres, tonnes of CO₂ per year, the CO₂ cost in euros and the break-even premium.</p></div>
+      </div>
+
+      <div class="grid g2" style="margin-top:18px">
+        <div class="card">
+          <div class="row"><h3>Recent comparisons</h3><span class="spacer"></span><button class="btn btn-ghost" id="clear-history" style="padding:6px 12px;font-size:12.5px">Clear</button></div>
+          <div id="history"></div>
+        </div>
+        <div class="card">
+          <h3>Facts used in every calculation</h3>
+          <p class="sub">Change them on the Settings page.</p>
+          <div id="home-facts"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COMPARE (wizard) ============ -->
+    <section class="page" id="page-compare">
+      <div class="page-head"><div><h2>New comparison</h2><p>Your current supplier against a regional sawmill, step by step.</p></div></div>
+
+      <div class="stepper-bar" id="wz-bar"></div>
+
+      <!-- step 1 -->
+      <div class="wz-panel active" data-step="0">
+        <div class="grid g2">
+          <div class="card">
+            <h3>What wood do you buy?</h3>
+            <p class="sub">The wood type sets its weight, and weight is what the truck has to move.</p>
+            <div class="field"><label>Wood type</label><select class="select" id="f-material"></select></div>
+            <div class="mat-info"><div class="swatch" id="mat-swatch"></div><div><b id="mat-name">–</b><div class="small muted" id="mat-note"></div></div></div>
+          </div>
+          <div class="card">
+            <h3>How much per year?</h3>
+            <p class="sub">The total volume you buy from this supplier in a year.</p>
+            <div class="field"><label>Annual volume</label><select class="select" id="f-volume"></select></div>
+            <div class="calc-line" id="tonnes-line"></div>
+          </div>
+        </div>
+        <div class="wz-actions"><span></span><button class="btn btn-primary btn-lg" data-next>Next: route →</button></div>
+      </div>
+
+      <!-- step 2 -->
+      <div class="wz-panel" data-step="1">
+        <div class="grid g2">
+          <div class="card">
+            <h3>Where is your workshop?</h3>
+            <p class="sub">The wood is delivered here.</p>
+            <div class="field"><label>Workshop location</label><select class="select" id="f-workshop"></select></div>
+            <div class="field hidden" id="f-workshop-other-wrap"><label>Address</label><input class="input" id="f-workshop-other" placeholder="Street, postcode, town"></div>
+          </div>
+          <div class="card">
+            <h3>Where does the wood come from today?</h3>
+            <p class="sub">Your current supplier.</p>
+            <div class="field"><label>Current supplier location</label><select class="select" id="f-supplier"></select><span class="hint" id="supplier-hint"></span></div>
+            <div class="field hidden" id="f-supplier-other-wrap"><label>Supplier town or address</label><input class="input" id="f-supplier-other" placeholder="e.g. Tartu, Estonia"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <div class="row"><h3>How is it transported?</h3><span class="spacer"></span><span class="pill" id="mode-g"></span></div>
+          <div class="grid g2" style="margin-top:12px">
+            <div class="field" style="margin:0"><label>Transport mode (UBA factor)</label><select class="select" id="f-mode"></select></div>
+            <div class="field" style="margin:0"><label>Search regional sawmills within</label><select class="select" id="f-radius"></select></div>
+          </div>
+          <div class="route-visual">
+            <div class="rv-node"><div class="ic" style="background:var(--red-100);color:var(--red-500)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 14h5l-3 6h12l-3-6h5z"/></svg></div><b id="rv-from">Supplier</b><span>today</span></div>
+            <div class="rv-line"><svg class="truck" viewBox="0 0 24 16" fill="currentColor"><rect x="0" y="3" width="15" height="9" rx="1"/><path d="M15 6h4l4 4v2h-8z"/><circle cx="5" cy="13.5" r="2.2" fill="#18211c"/><circle cx="19" cy="13.5" r="2.2" fill="#18211c"/></svg></div>
+            <div class="rv-node"><div class="ic" style="background:var(--ink-900);color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10H3z"/></svg></div><b id="rv-to">Workshop</b><span>you</span></div>
+          </div>
+        </div>
+        <div class="wz-actions"><button class="btn btn-ghost" data-back>← Back</button><button class="btn btn-primary btn-lg" data-next>Next: prices →</button></div>
+      </div>
+
+      <!-- step 3 -->
+      <div class="wz-panel" data-step="2">
+        <div class="grid g2">
+          <div class="card">
+            <h3>Price you pay today</h3>
+            <p class="sub">Delivered price per m³ from your current supplier.</p>
+            <div class="stepper"><button data-step-price="cur" data-d="-10">−</button><div class="val num" id="v-cur">–</div><button data-step-price="cur" data-d="10">+</button></div>
+            <input type="range" id="f-cur" min="200" max="2000" step="5">
+            <div class="range-labels"><span>200 €</span><span>2,000 €</span></div>
+          </div>
+          <div class="card">
+            <h3>Price from the regional sawmill</h3>
+            <p class="sub">A quote or an estimate, delivered per m³.</p>
+            <div class="stepper"><button data-step-price="reg" data-d="-10">−</button><div class="val num" id="v-reg">–</div><button data-step-price="reg" data-d="10">+</button></div>
+            <input type="range" id="f-reg" min="200" max="2000" step="5">
+            <div class="range-labels"><span>200 €</span><span>2,000 €</span></div>
+          </div>
+        </div>
+        <div class="premium-box" style="margin-top:18px">
+          <div><div class="small muted">Regional price difference</div><b class="num" id="premium">–</b></div>
+          <div class="small muted" style="max-width:520px;text-align:right">In the next step WoodMiles finds real sawmills near your workshop and works out whether the CO₂ saving covers this difference.</div>
+        </div>
+        <div class="wz-actions"><button class="btn btn-ghost" data-back>← Back</button><button class="btn btn-primary btn-lg" id="btn-search">Find regional sawmills →</button></div>
+      </div>
+
+      <!-- step 4 -->
+      <div class="wz-panel" data-step="3">
+        <div id="search-warnings"></div>
+        <div class="mill-layout">
+          <div>
+            <div class="field"><label>Regional sawmill to compare</label><select class="select" id="f-mill"></select></div>
+            <div class="field hidden" id="f-mill-other-wrap"><label>Your own regional supplier</label><input class="input" id="f-mill-other" placeholder="Town or address, e.g. Ochsenfurt"></div>
+            <div class="small muted" style="margin:-6px 0 10px" id="mill-count"></div>
+            <div class="mill-list" id="mill-list"></div>
+          </div>
+          <div><div class="map" id="map-mills"></div></div>
+        </div>
+        <div class="wz-actions"><button class="btn btn-ghost" data-back>← Back</button><button class="btn btn-primary btn-lg" id="btn-compare">Calculate result →</button></div>
+      </div>
+
+      <!-- step 5 -->
+      <div class="wz-panel" data-step="4">
+        <div id="result"></div>
+      </div>
+    </section>
+
+    <!-- ============ SAWMILLS ============ -->
+    <section class="page" id="page-sawmills">
+      <div class="page-head"><div><h2>Sawmill map</h2><p>Named sawmills from OpenStreetMap, plus your own list, around any location.</p></div></div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="grid" style="grid-template-columns: 2fr 1fr auto; align-items:end">
+          <div class="field" style="margin:0"><label>Around</label><select class="select" id="x-workshop"></select></div>
+          <div class="field" style="margin:0"><label>Radius</label><select class="select" id="x-radius"></select></div>
+          <button class="btn btn-primary" id="x-search" style="height:44px">Search</button>
+        </div>
+      </div>
+      <div class="mill-layout">
+        <div>
+          <div class="search" style="margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="input" id="x-filter" placeholder="Filter by name or town"></div>
+          <div class="small muted" id="x-count" style="margin-bottom:8px"></div>
+          <div class="mill-list" id="x-list"><div class="empty">Choose a location and press Search.</div></div>
+        </div>
+        <div><div class="map" id="map-explore"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ BADGE ============ -->
+    <section class="page" id="page-badge">
+      <div class="page-head"><div><h2>Regional badge</h2><p>All your wood purchases → the share bought from nearby → a badge for your website and quotes.</p></div></div>
+      <div class="card">
+        <div class="grid g3">
+          <div class="field" style="margin:0"><label>Workshop</label><select class="select" id="b-workshop"></select></div>
+          <div class="field" style="margin:0"><label>Counts as regional when closer than</label><select class="select" id="b-threshold"></select></div>
+          <div class="field" style="margin:0"><label>Company name on the badge (optional)</label><input class="input" id="b-company" placeholder="e.g. Musterschreinerei GmbH"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <div class="row" style="margin-bottom:12px"><h3>Your wood purchases</h3><span class="spacer"></span><button class="btn btn-ghost" id="b-add">+ Add purchase</button></div>
+        <table class="tbl"><thead><tr><th style="width:24%">Wood</th><th style="width:16%">Volume / year</th><th>Supplier location</th><th style="width:14%">Price €/m³</th><th style="width:44px"></th></tr></thead><tbody id="b-rows"></tbody></table>
+        <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn btn-primary btn-lg" id="b-run">Calculate badge →</button></div>
+      </div>
+      <div id="b-result" class="hidden" style="margin-top:18px"></div>
+    </section>
+
+    <!-- ============ DATA ============ -->
+    <section class="page" id="page-data">
+      <div class="page-head"><div><h2>Data &amp; sources</h2><p>Every number WoodMiles uses, and where it comes from.</p></div></div>
+      <div class="card">
+        <h3>How the CO₂ is calculated</h3>
+        <div class="formula">CO₂ [t/year] = volume [m³] × density [t/m³] × road km × emission factor [g CO₂e/tkm] ÷ 1,000,000</div>
+        <div class="formula">Break-even premium [€/m³] = CO₂ saved [t] × CO₂ price [€/t] ÷ volume [m³]</div>
+        <p class="muted small" style="margin:8px 0 0">Regional "pays off" when its extra price per m³ is smaller than the break-even premium at the UBA climate cost. Only transport is counted: forestry and sawmill processing are not included.</p>
+      </div>
+      <div class="grid g2" style="margin-top:18px">
+        <div class="card"><h3>Transport emission factors</h3><p class="sub">UBA emission factor list v2.1 (20.03.2026), freight transport, well-to-wheel.</p><table class="tbl" id="d-modes"></table></div>
+        <div class="card"><h3>Wood densities</h3><p class="sub">Typical values for air-dried sawn timber (12–15 % moisture).</p><table class="tbl" id="d-materials"></table></div>
+      </div>
+      <div class="grid g2" style="margin-top:18px">
+        <div class="card"><h3>CO₂ prices</h3><p class="sub">What a tonne of CO₂ is worth in euros.</p><table class="tbl" id="d-prices"></table></div>
+        <div class="card"><h3>Web services</h3><p class="sub">Answers are saved on this computer, so the app also works offline.</p>
+          <table class="tbl"><tbody>
+            <tr><td><b>openrouteservice</b> (HeiGIT)</td><td>Truck routes, distance matrix, geocoding</td></tr>
+            <tr><td><b>OpenStreetMap</b> via Overpass</td><td>Sawmills (<code>craft=sawmill</code>, <code>industrial=sawmill</code>)</td></tr>
+            <tr><td><b>Nominatim</b></td><td>Geocoding fallback without a key</td></tr>
+            <tr><td><b>openstreetmap.de</b></td><td>Map tiles © OpenStreetMap contributors</td></tr>
+          </tbody></table>
+          <p class="src" id="d-folder"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="page" id="page-settings">
+      <div class="page-head"><div><h2>Settings</h2><p>Saved on this computer and used in every comparison.</p></div></div>
+      <div class="grid g2">
+        <div class="card">
+          <h3>openrouteservice API key</h3>
+          <p class="sub">Used for real truck routes. Without a key, distances are estimated (straight line × 1.3).</p>
+          <div class="field"><label>API key</label><input class="input" id="s-key" placeholder="Paste your key"></div>
+          <div class="row"><button class="btn btn-ghost" id="s-test">Test connection</button><span class="small" id="s-test-out"></span></div>
+        </div>
+        <div class="card">
+          <h3>CO₂ prices</h3>
+          <p class="sub">How CO₂ is turned into euros.</p>
+          <div class="field"><label>Today's market price</label><select class="select" id="s-market"></select></div>
+          <div class="field"><label>Real climate cost</label><select class="select" id="s-climate"></select></div>
+        </div>
+        <div class="card">
+          <h3>Defaults</h3>
+          <p class="sub">Starting values for new comparisons.</p>
+          <div class="field"><label>Transport mode</label><select class="select" id="s-mode"></select></div>
+          <div class="field"><label>Sawmill search radius</label><select class="select" id="s-radius"></select></div>
+          <div class="field"><label>"Regional" means closer than</label><select class="select" id="s-threshold"></select></div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column">
+          <h3>About</h3>
+          <p class="sub">WoodMiles 1.0 · Hyko Hackathon "AI for Sustainable Development", Würzburg 2026 · Topic 1: Regional rechnet sich.</p>
+          <p class="small muted" id="s-folder"></p>
+          <div class="spacer"></div>
+          <div class="row"><span class="spacer"></span><button class="btn btn-primary btn-lg" id="s-save">Save settings</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- loading overlay -->
+<div id="loading">
+  <div class="load-card">
+    <div class="load-road">
+      <svg class="lt" style="animation-delay:0s" viewBox="0 0 14 24" fill="currentColor"><path d="M7 0 0 18h14z"/><rect x="6" y="18" width="2" height="6" fill="#8a5a2b"/></svg>
+      <svg class="lt" style="animation-delay:-.8s" viewBox="0 0 14 24" fill="currentColor"><path d="M7 0 0 18h14z"/><rect x="6" y="18" width="2" height="6" fill="#8a5a2b"/></svg>
+      <svg class="lt" style="animation-delay:-1.6s" viewBox="0 0 14 24" fill="currentColor"><path d="M7 0 0 18h14z"/><rect x="6" y="18" width="2" height="6" fill="#8a5a2b"/></svg>
+      <svg class="ltruck" viewBox="0 0 68 34"><rect x="0" y="12" width="44" height="14" rx="2" fill="#8a5a2b"/><circle cx="9" cy="10" r="5" fill="#d4a26a"/><circle cx="21" cy="10" r="5" fill="#d4a26a"/><circle cx="33" cy="10" r="5" fill="#d4a26a"/><path d="M46 10h11l8 9v7H46z" fill="#2e7d4a"/><circle cx="11" cy="28" r="5" fill="#18211c"/><circle cx="56" cy="28" r="5" fill="#18211c"/></svg>
+      <div class="ground"></div>
+    </div>
+    <h4 id="load-title">Working…</h4>
+    <p id="load-msg"></p>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

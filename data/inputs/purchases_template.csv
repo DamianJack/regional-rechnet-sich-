@@ -1,0 +1,5 @@
+material_id,annual_volume_m3,supplier_name,supplier_location,price_eur_per_m3
+spruce_fir,60,EXAMPLE Swedish sawmill,"Växjö, Sweden",480
+oak,15,EXAMPLE regional sawmill,"Ochsenfurt, Germany",1150
+beech,10,EXAMPLE Polish supplier,"Poznań, Poland",780
+pine,20,EXAMPLE regional sawmill,"Gemünden am Main, Germany",430

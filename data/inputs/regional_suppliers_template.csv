@@ -1,0 +1,3 @@
+name,address,lat,lon,price_eur_per_m3,materials,website
+EXAMPLE Sawmill One,"Ochsenfurt, Germany",,,500,spruce_fir;pine,
+EXAMPLE Sawmill Two,"Marktheidenfeld, Germany",,,510,spruce_fir;oak;beech,

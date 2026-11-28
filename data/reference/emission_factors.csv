@@ -1,0 +1,10 @@
+mode_id,label,g_co2e_per_tkm,uba_id,source
+truck_articulated,"Truck - articulated lorry 34-40 t, diesel",100.5,09_32_03_011_10_1,"UBA EF-Liste v2.1 (20.03.2026), freight transport, well-to-wheel, reference year 2024"
+truck_average,Truck - average of all trucks >3.5 t,118.3,09_32_03_005_10_1,"UBA EF-Liste v2.1 (20.03.2026), freight transport, well-to-wheel, reference year 2024"
+truck_articulated_electric,"Truck - articulated lorry, electric",75.3,09_32_03_008_10_1,"UBA EF-Liste v2.1 (20.03.2026), freight transport, well-to-wheel, reference year 2024"
+truck_rigid_over_12t,Truck - rigid >12 t,248.6,09_32_03_013_10_1,"UBA EF-Liste v2.1 (20.03.2026), freight transport, well-to-wheel, reference year 2023"
+truck_7_5_to_12t,"Truck - rigid 7.5 to 12 t, diesel",392.9,09_32_03_014_10_1,"UBA EF-Liste v2.1 (20.03.2026), freight transport, well-to-wheel, reference year 2024"
+truck_3_5_to_7_5t,"Truck - rigid <7.5 t, diesel",567.4,09_32_03_012_10_1,"UBA EF-Liste v2.1 (20.03.2026), freight transport, well-to-wheel, reference year 2024"
+rail,Freight rail (average),14.3,09_32_03_043_10_1,"UBA EF-Liste v2.1 (20.03.2026), freight transport, well-to-wheel, reference year 2024"
+rail_electric,"Freight rail, electric",13.1,09_32_03_042_10_1,"UBA EF-Liste v2.1 (20.03.2026), freight transport, well-to-wheel, reference year 2024"
+inland_ship,Inland waterway vessel (average),31.7,09_32_03_048_10_1,"UBA EF-Liste v2.1 (20.03.2026), freight transport, well-to-wheel, reference year 2024"

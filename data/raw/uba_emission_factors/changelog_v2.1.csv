@@ -1,0 +1,23 @@
+ID (oft nur die ersten 5 Stellen bzw. 15 Zeichen);Scope;Level 1;Blatt in EF-Liste;Änderung;Version
+div.;;;div.;Sortierung der Liste nach IDs: Version 2.0 war überwiegend sortiert, aber nicht vollständig. Abweichungen bei den Positionen (Zeilen) gibt es z.B. bei den IDs 01_10_02_002_01_1 - 01_10_02_003_04_4, 07_31_02_002_01_1 - 07_31_02_003_04_4 und 07_32_02_002_01_1 - 07_32_02_003_04_4 sowie ab/nach 02_10_02_011_06_4, 08_32_03_040_09_4 und 09_32_03_011_10_4. Die IDs selbst sind unverändert.;2.1
+02_10_01_006_04_2;Scope 1;Mobile Verbrennung;02_Mobile_Verbrennung;Korrektur der Einheit zu CO2 (zuvor N2O angegeben);2.1
+02_10_01_007_01_1 - 02_10_01_007_04_4, 02_10_01_010_01_1 - 02_10_01_010_04_4;Scope 1;Mobile Verbrennung;02_Mobile_Verbrennung;Korrektur der Werte (Umrechnungen: Flugbenzin, Kerosin);2.1
+03_10_01_001_04_2 - 03_10_01_021_04_2;Scope 1;Industrieprozesse;03_Industrieprozesse;Aktualisierung des Bezugsjahrs auf 2024 (Werte überwiegend unverändert);2.1
+03_10_01_010_04_2, 03_10_01_011_04_2, 03_10_01_013_04_2;Scope 1;Industrieprozesse;03_Industrieprozesse;Aktualisierung der Emissionsfaktoren auf das Bezugsjahr 2024;2.1
+08_31_01_007_01_1 - 08_31_01_007_04_4, 08_31_01_010_01_1 - 08_31_01_010_04_4, 08_32_02_007_01_1 - 08_32_02_007_04_4, 08_32_02_010_01_1 - 08_32_02_010_04_4;Scope 3;Dienstreise und Pendelverkehr;08_Dienstreisen_Arbeitswege_m.V;Korrektur der Werte (Umrechnungen: Flugbenzin, Kerosin);2.1
+09_31_01_007_01_1 - 09_31_01_007_04_4, 09_31_01_010_01_1 - 09_31_01_010_04_4, 09_32_02_007_01_1 - 09_32_02_007_04_4, 09_32_02_010_01_1 - 09_32_02_010_04_4;Scope 3;Gütertransport;09_Gütertransport_m.V.;Korrektur der Werte (Umrechnungen: Flugbenzin, Kerosin);2.1
+XX_00_01_001_01_2 - XX_00_01_009_05_2;außerhalb;Stationäre Verbrennung;Außerhalb der Scopes;Aktualisierung des Bezugsjahrs auf 2024 (Werte unverändert);2.1
+div.;;;div.;Aktualisierung vieler Emissionsfaktoren auf das Bezugsjahr 2024;2.0
+01_10_01_003_02, 01_10_01_003_04, 07_31_01_003_02;Scope 1;Stationäre Verbrennung;01_Stationäre_Verbrennung;Ergänzung von neuen Umrechnungen für Biomethan (l, t);2.0
+01_10_02_005_05;Scope 1;Stationäre Verbrennung;01_Stationäre_Verbrennung;Löschen der Emissionsfaktoren (Angabe für Erdgas in m3 Brennwert-bezogen);2.0
+02_10_02_059_06 - 02_10_02_068_06;Scope 1;Mobile Verbrennung;02_Mobile_Verbrennung;Ergänzung von neuen Emissionsfaktoren für weiter LkW-Variationen;2.0
+03_10_01_001_04_2 - 03_10_01_021_04_2;Scope 1;Industrieprozesse;03_Industrieprozesse;Korrektur der IDs, an 5. Stelle '_04_' statt '_03_', z.B. 03_10_01_001_03_2 wurde zu 03_10_01_001_04_2;2.0
+07_31_01_003_02, 07_31_01_003_04, 07_32_01_003_02, 07_32_01_003_04;Scope 3 - Vorkette, Scope 3 - Gesamt;Stationäre Verbrennung;07_Stat._Verbr. V. & m.V;Ergänzung von neuen Umrechnungen für Biomethan (l, t);2.0
+07_31_02_005_05, 07_32_02_005_05;Scope 3 - Vorkette, Scope 3 - Gesamt;Stationäre Verbrennung;07_Stat._Verbr. V. & m.V;Löschen der Emissionsfaktoren (Angabe für Erdgas in m3 Brennwert-bezogen);2.0
+08_31_01_001_01 - 08_31_01_006_05, 08_32_01_001_01 - 08_32_01_006_05;Scope 3 - Vorkette, Scope 3 - Gesamt;Dienstreise und Pendelverkehr;08_Dienstreisen_Arbeitswege_m.V;Änderung der genutzten Quelle (nun TREMOD);2.0
+08_31_01_004_01, 08_31_01_004_02, 08_31_01_004_04, 08_32_02_004_01, 08_32_02_004_02, 08_32_02_004_04;Scope 3 - Vorkette, Scope 3 - Gesamt;Dienstreise und Pendelverkehr;08_Dienstreisen_Arbeitswege_m.V;Ergänzung von neuen Emissionsfaktoren für Biomethan (Vorkette und Gesamt);2.0
+08_32_03_057_09, 08_32_03_057_XX, 08_32_03_058_09, 08_32_03_058_XX;Scope 3 - Gesamt;Dienstreise und Pendelverkehr;08_Dienstreisen_Arbeitswege_m.V;Ergänzung von neuen Emissionsfaktoren für weitere Flüge;2.0
+09_31_01_001_01 - 09_31_01_006_05, 09_32_01_001_01 - 09_32_01_006_05;Scope 3 - Vorkette, Scope 3 - Gesamt;Gütertransport;09_Gütertransport_m.V.;Änderung der genutzten Quelle (nun TREMOD);2.0
+09_31_01_004_01, 09_31_01_004_02, 09_31_01_004_04, 09_32_02_004_01, 09_32_02_004_02, 09_32_02_004_04;Scope 3 - Vorkette, Scope 3 - Gesamt;Gütertransport;09_Gütertransport_m.V.;Ergänzung von neuen Emissionsfaktoren für Biomethan (Vorkette und Gesamt);2.0
+09_32_03_059_06 - 09_32_03_068_10;Scope 3 - Gesamt;Gütertransport;09_Gütertransport_m.V.;Ergänzung von neuen Emissionsfaktoren für weiter LkW-Variationen;2.0
+09_32_03_057_10, 09_32_03_057_XX, 09_32_03_058_10, 09_32_03_058_XX;Scope 3 - Gesamt;Gütertransport;09_Gütertransport_m.V.;Ergänzung von neuen Emissionsfaktoren für weitere Flüge;2.0

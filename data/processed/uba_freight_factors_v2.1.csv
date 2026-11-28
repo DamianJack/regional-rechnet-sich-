@@ -1,0 +1,39 @@
+uba_id,mode,vehicle,type,g_co2e_per_tkm,reference_year,source
+09_32_03_005_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)",Durchschnittliche Größe/unbekannt,118.3,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_006_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Sattel/Lastzug (<28t), Diesel",226.0,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_007_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Sattel/Lastzug (28-34t), Diesel",138.5,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_008_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Sattel/Lastzug unbekannte Größe, Elektroantrieb",75.3,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_009_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Sattel/Lastzug unbekannte Größe, CNG",46.7,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_010_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Sattel/Lastzug unbekannte Größe, LNG",29.7,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_011_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Sattel/Lastzug (34 - 40 t), Diesel",100.5,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_012_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Solo-LKW < 7,5 t, Diesel",567.4,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_013_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)",Solo-LKW > 12 t,248.6,2023,TREMOD 6.63A Transport Emission Model
+09_32_03_014_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Solo-LKW 7,5 - 12 t, Diesel",392.9,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_041_10_1,Schiene,Güterzug,Dieseltraktion,34.2,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_042_10_1,Schiene,Güterzug,Elektrotraktion,13.1,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_043_10_1,Schiene,Güterzug,Unbekannter Antrieb/Durchschnitt,14.3,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_044_10_1,Wasser,Binnenschiff,Containerschiff,20.0,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_045_10_1,Wasser,Binnenschiff,Gütermotorschiff,27.8,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_046_10_1,Wasser,Binnenschiff,Schubverband,32.9,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_047_10_1,Wasser,Binnenschiff,Tankmotorschiff,40.9,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_048_10_1,Wasser,Binnenschiff,Unbekannte Transportart/Durchschnitt,31.7,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_049_10_1,Luft,Flugzeug,Kerosin,2331.3,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_050_10_1,Luft,Flugzeug,Kerosin,1713.5,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_051_10_1,Luft,Flugzeug,Kerosin,1811.6,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_052_10_1,Luft,Flugzeug,Kerosin,1468.3,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_053_10_1,Luft,Flugzeug,Kerosin,1189.0,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_054_10_1,Luft,Flugzeug,Kerosin,697.9,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_055_10_1,Luft,Flugzeug,Kerosin,664.1,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_056_10_1,Luft,Flugzeug,Kerosin,712.1,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_057_10_1,Luft,Flugzeug,Kerosin,2319.3,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_058_10_1,Luft,Flugzeug,Kerosin,710.7,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_059_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Solo-LKW < 7,5 t, CNG",209.4,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_060_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Solo-LKW < 7,5 t, Elektroantrieb",345.2,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_061_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Solo-LKW 7,5 - 12 t, CNG",144.5,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_062_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Solo-LKW 7,5 - 12 t, Elektroantrieb",245.2,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_063_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Solo-LKW > 12 t, CNG",60.5,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_064_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Solo-LKW > 12 t, Elektroantrieb",98.3,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_065_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Solo-LKW > 12 - 14 t, Diesel",315.5,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_066_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Solo-LKW > 14 - 20 t, Diesel",269.0,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_067_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Solo-LKW > 20 - 26 t, Diesel",258.5,2024,TREMOD 6.71B Transport Emission Model
+09_32_03_068_10_1,Straße,"Schweres Nutzfahrzeug (> 3,5 t)","Solo-LKW > 26 t, Diesel",236.6,2024,TREMOD 6.71B Transport Emission Model

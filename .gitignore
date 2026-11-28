@@ -1,2 +1,21 @@
-data/
+# Python
+__pycache__/
+*.pyc
+.venv/
+.venv-desktop/
+
+# secrets: the openrouteservice key lives only in .env (copy .env.example)
+.env
+
+# macOS
 *.DS_Store
+
+# app builds (dist/ holds the Windows zip and Mac app; build/ holds defaults.json with the key)
+build/
+dist/
+
+# generated data: cached web answers and results
+data/cache/*
+!data/cache/.gitkeep
+data/outputs/*
+!data/outputs/.gitkeep

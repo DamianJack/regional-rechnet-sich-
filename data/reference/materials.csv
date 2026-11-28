@@ -1,0 +1,8 @@
+material_id,label,density_t_per_m3,note
+spruce_fir,Spruce / fir (sawn timber),0.47,"Typical value for air-dried sawn timber (12-15 % moisture); check with supplier"
+pine,Pine (sawn timber),0.52,"Typical value for air-dried sawn timber (12-15 % moisture); check with supplier"
+larch,Larch (sawn timber),0.60,"Typical value for air-dried sawn timber (12-15 % moisture); check with supplier"
+douglas_fir,Douglas fir (sawn timber),0.53,"Typical value for air-dried sawn timber (12-15 % moisture); check with supplier"
+beech,Beech (sawn timber),0.72,"Typical value for air-dried sawn timber (12-15 % moisture); check with supplier"
+oak,Oak (sawn timber),0.69,"Typical value for air-dried sawn timber (12-15 % moisture); check with supplier"
+ash,Ash (sawn timber),0.69,"Typical value for air-dried sawn timber (12-15 % moisture); check with supplier"

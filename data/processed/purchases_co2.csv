@@ -1,0 +1,5 @@
+material_id,annual_volume_m3,supplier_name,supplier_location,price_eur_per_m3,road_km,distance_method,tonnes_per_year,co2_t_per_year,regional
+spruce_fir,60,EXAMPLE Swedish sawmill,"Växjö, Sweden",480,1116.0,openrouteservice (truck route),28.2,3.178,False
+oak,15,EXAMPLE regional sawmill,"Ochsenfurt, Germany",1150,22.1,openrouteservice (truck route),10.35,0.023,True
+beech,10,EXAMPLE Polish supplier,"Poznań, Poland",780,721.9,openrouteservice (truck route),7.2,0.525,False
+pine,20,EXAMPLE regional sawmill,"Gemünden am Main, Germany",430,40.7,openrouteservice (truck route),10.4,0.043,True
