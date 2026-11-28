@@ -6,6 +6,21 @@ WoodMiles shows a small carpentry workshop what switching from a distant timber 
 
 ---
 
+## Quick start
+
+| Version | How to run |
+|---|---|
+| **Web app in Docker** (any computer) | `docker build -t woodmiles .` then `docker run -p 8080:8080 -e ORS_API_KEY=your_key woodmiles` and open **http://localhost:8080** |
+| **Docker Compose** | put `ORS_API_KEY=your_key` in `.env`, then `docker compose up --build` and open **http://localhost:8080** |
+| **Windows desktop app** | `./scripts/build_windows.sh` → `dist/WoodMiles-windows.zip`; unzip and double-click `WoodMiles.exe` |
+| **Mac desktop app** | `./scripts/build_mac.sh` → `dist/WoodMiles.app` and `dist/WoodMiles-mac.dmg` |
+
+All versions share the same pages (`ui/`) and the same calculations (`woodmiles/`).
+Get a free openrouteservice key at https://openrouteservice.org/dev/#/signup. Without a key, distances are estimated.
+How the whole app works: [docs/WoodMiles-Algorithm.md](docs/WoodMiles-Algorithm.md).
+
+---
+
 ## 1. The task (English translation of the hackathon brief)
 
 > **Topic 1 of 8: "Regional rechnet sich" (Regional pays off)**
