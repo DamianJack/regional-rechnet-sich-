@@ -413,3 +413,88 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
 .best-note { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--wood-100); color: var(--wood-600); font-size: 13px; display: flex; align-items: center; gap: 10px; }
 .best-note.top { background: var(--forest-100); color: var(--forest-700); }
 .map.score { height: 340px; }
+
+/* ---------------- phones & small tablets ----------------------------------------------
+   Opened from the QR code on a phone: the sidebar becomes a bottom tab bar and every
+   multi-column layout stacks into one column. (The desktop window never gets this narrow.) */
+@media (max-width: 860px) {
+  body { overflow: auto; }
+  .app { display: block; height: auto; min-height: 100vh; }
+  .main { overflow: visible; }
+  .page { padding: 74px 14px 96px; }
+  .page-head { margin-bottom: 14px; }
+  .page-head h2 { font-size: 22px; }
+
+  /* sidebar -> slim top bar (brand) + fixed bottom tab bar (nav) */
+  .sidebar { position: fixed; top: 0; left: 0; right: 0; width: auto; height: 58px; z-index: 300;
+             flex-direction: row; align-items: center; padding: 8px 14px; box-shadow: 0 2px 12px rgba(0,0,0,.18); }
+  .brand { padding: 0; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+  .brand b { font-size: 17px; }
+  .brand small { font-size: 11px; }
+  .side-foot { margin: 0 0 0 auto; padding: 6px 10px; font-size: 11px; line-height: 1.25; }
+  .side-foot br, .side-foot span:not(.dot) { display: none; }
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 300; flex-direction: row; gap: 0;
+         background: var(--forest-900); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+         box-shadow: 0 -2px 14px rgba(0,0,0,.2); }
+  .nav-label { display: none; }
+  .nav button { flex-direction: column; gap: 3px; padding: 6px 2px; font-size: 10.5px; text-align: center; border-radius: 8px; }
+  .nav button svg { width: 20px; height: 20px; }
+  .nav button.active::before { left: 25%; right: 25%; top: -6px; bottom: auto; width: auto; height: 3px; border-radius: 0 0 3px 3px; }
+
+  /* every grid stacks; inline column templates are overridden */
+  .grid, .g2, .g3, .score-card, .mill-layout { grid-template-columns: minmax(0, 1fr) !important; }
+  .grid.g4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
+  .card { padding: 16px; }
+  .row { flex-wrap: wrap; }
+
+  .hero { padding: 24px 20px 120px; border-radius: 16px; }
+  .hero h1 { font-size: 25px; }
+  .hero p { font-size: 14px; }
+  .hero .btn-lg { padding: 12px 16px; font-size: 14px; }
+  .hero svg.hero-art { width: 300px; right: -10px; }
+
+  .stepper-bar { padding: 6px; gap: 0; overflow-x: auto; }
+  .sb-step { padding: 6px; gap: 6px; flex: none; }
+  .sb-step .t { display: none; }
+  .sb-step.current .t { display: inline; }
+  .sb-sep { width: 10px; }
+  .wz-actions { gap: 10px; }
+  .wz-actions .btn-lg { padding: 12px 16px; font-size: 14px; }
+
+  .stepper .val { min-width: 96px; font-size: 19px; }
+  .premium-box { flex-direction: column; align-items: flex-start; }
+  .premium-box > div:last-child { text-align: left !important; }
+  .route-visual .rv-node { width: 84px; }
+
+  .map, .map.heat { height: 330px; }
+  .map.short, .map.score { height: 300px; }
+  .mill-list { max-height: 380px; }
+  .heat-bar { gap: 10px; }
+  .hb-item { min-width: 40%; }
+  .heat-legend { flex-wrap: wrap; }
+  .grad { width: 120px; }
+
+  .verdict { flex-direction: column; align-items: flex-start; padding: 20px; gap: 12px; }
+  .verdict h3 { font-size: 20px; }
+  .verdict .big-ic { width: 52px; height: 52px; }
+  .verdict > div:last-child { text-align: left !important; }
+  .kpi { padding: 14px; }
+  .kpi .val { font-size: 23px; }
+  .be-row, .part-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; }
+  .be-track, .part-row .track { grid-column: 1 / -1; grid-row: 2; }
+  .co2-bars .bar-row { grid-template-columns: 70px 1fr 60px; }
+  .score-top { gap: 14px; }
+  .score-ring { width: 108px; height: 108px; }
+
+  .card:has(> .tbl), .card:has(table) { overflow-x: auto; }
+  .tbl { font-size: 12.5px; }
+  .tbl th, .tbl td { padding: 8px; }
+  #b-rows .select, #b-rows .input { min-width: 120px; }
+
+  .select, .input { font-size: 16px; }          /* stops iOS from zooming into a field */
+  #splash svg.scene { width: 94vw; }
+  .sp-title h1 { font-size: 36px; }
+  .load-card { width: 88vw; padding: 24px 20px; }
+  #toast { bottom: 84px; max-width: 90vw; }
+}
