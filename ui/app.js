@@ -10,7 +10,7 @@ const THRESHOLDS = [25, 50, 75, 100, 150, 200, 300];
 const REGIONAL_TOWNS = ["Ochsenfurt, Germany", "Gemünden am Main, Germany", "Marktheidenfeld, Germany",
   "Kitzingen, Germany", "Karlstadt, Germany", "Bad Kissingen, Germany", "Lohr am Main, Germany"];
 
-const S = { init: null, step: 0, maxStep: 0, search: null, millIndex: 0, result: null, maps: {}, priceTouched: false };
+const S = { init: null, step: 0, maxStep: 0, search: null, millSel: null, result: null, maps: {}, priceTouched: false };
 
 /* ---------------- helpers ---------------- */
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -283,8 +283,9 @@ function setupWizard() {
   $("#f-mill").addEventListener("change", () => {
     const v = $("#f-mill").value;
     $("#f-mill-other-wrap").classList.toggle("hidden", v !== OTHER);
-    if (v !== OTHER) { S.millIndex = +v; drawMills(true); }
+    if (v !== OTHER) selectMill(+v);
   });
+  setupHeatControls();
 
   updateMaterial();
   setDefaultPrices();
@@ -331,22 +332,81 @@ function updateRouteVisual() {
   $("#mode-g").textContent = `${fmt(m.g, 1)} g CO₂e per tonne-km`;
 }
 
+/* ---------------- score colours + heat map layer ---------------- */
+const HEAT_STOPS = [[0, [43, 89, 255]], [0.25, [0, 200, 255]], [0.5, [34, 197, 94]], [0.75, [255, 212, 0]], [1, [255, 43, 43]]];
+function heatRGB(v) {
+  v = Math.max(0, Math.min(1, v));
+  for (let k = 1; k < HEAT_STOPS.length; k++) {
+    const [p1, c1] = HEAT_STOPS[k], [p0, c0] = HEAT_STOPS[k - 1];
+    if (v <= p1) { const t = (v - p0) / (p1 - p0); return c0.map((x, j) => Math.round(x + (c1[j] - x) * t)); }
+  }
+  return HEAT_STOPS[HEAT_STOPS.length - 1][1];
+}
+const heatCSS = (v, a = 1) => `rgba(${heatRGB(v).join(",")},${a})`;
+
+// Each sawmill is drawn as a soft blob in the colour of ITS OWN value (red core fading to a blue halo
+// for the best ones), so a cluster of weak sawmills never adds up to red like a density heat map would.
+const ScoreHeat = L.Layer.extend({
+  initialize(points, opts) { this._pts = points; L.setOptions(this, opts); },
+  onAdd(map) {
+    this._map = map;
+    this._c = L.DomUtil.create("canvas", "wm-heat leaflet-zoom-hide");
+    map.getPanes().overlayPane.appendChild(this._c);
+    map.on("moveend zoomend resize viewreset", this._draw, this);
+    this._draw();
+  },
+  onRemove(map) { L.DomUtil.remove(this._c); map.off("moveend zoomend resize viewreset", this._draw, this); },
+  update(points, opts) { if (points) this._pts = points; if (opts) L.setOptions(this, opts); if (this._map) this._draw(); },
+  _draw() {
+    const map = this._map, size = map.getSize(), c = this._c, dpr = window.devicePixelRatio || 1;
+    L.DomUtil.setPosition(c, map.containerPointToLayerPoint([0, 0]));
+    c.width = size.x * dpr; c.height = size.y * dpr; c.style.width = size.x + "px"; c.style.height = size.y + "px";
+    const ctx = c.getContext("2d");
+    ctx.scale(dpr, dpr);
+    ctx.globalAlpha = this.options.opacity;
+    const kmPx = (lat, lon) => {
+      const a = map.latLngToContainerPoint([lat, lon]);
+      const b = map.latLngToContainerPoint([lat, lon + this.options.radiusKm / (111.32 * Math.cos(lat * Math.PI / 180))]);
+      return Math.max(18, Math.abs(b.x - a.x));
+    };
+    [...this._pts].sort((p, q) => p.v - q.v).forEach((p) => {
+      const pt = map.latLngToContainerPoint([p.lat, p.lon]), r = kmPx(p.lat, p.lon);
+      const g = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r);
+      g.addColorStop(0, heatCSS(p.v, .95));
+      g.addColorStop(.3, heatCSS(p.v * .72, .75));
+      g.addColorStop(.6, heatCSS(p.v * .42, .45));
+      g.addColorStop(1, heatCSS(0, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2); ctx.fill();
+    });
+  },
+});
+
+const metricRaw = (m, metric) => (metric === "score" ? m.score : m.parts[metric]);
+// Colours are relative to this search: the best sawmill is red, the weakest blue (like a heat map).
+function scaler(list, metric) {
+  const vals = list.map((m) => metricRaw(m, metric));
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  const f = (m) => (hi - lo < 1e-9 ? 1 : (metricRaw(m, metric) - lo) / (hi - lo));
+  f.lo = lo; f.hi = hi;
+  return f;
+}
+const scoreDot = (v, sel) => L.divIcon({ className: "", html: `<div class="mk-score" style="background:${heatCSS(v)}${sel ? ";transform:scale(1.6)" : ""}"></div>`, iconSize: [12, 12], iconAnchor: [6, 6] });
+const HEAT = { metric: "score", radiusKm: 10, opacity: .85, min: 0, points: true, layer: null };
+
+/* ---------------- step 4: sawmills with scores and heat map ---------------- */
 async function runSearch() {
   const d = formData();
   loading(true, "Finding regional sawmills", [
     "Locating your workshop and supplier…", "Asking OpenStreetMap for sawmills nearby…",
-    "Routing trucks with openrouteservice…", "Measuring road distances…",
+    "Routing trucks with openrouteservice…", "Scoring every sawmill…",
   ]);
   try {
     S.search = await api("find_sawmills", d);
-    S.millIndex = 0;
-    const opts = S.search.sawmills.map((m, i) => ({ value: i, label: `${i + 1}. ${m.name}${m.city ? " · " + m.city : ""} — ${fmt(m.road_km)} km` }));
-    opts.push({ value: OTHER, label: "Enter my own regional supplier…" });
-    fillSelect($("#f-mill"), opts, 0);
+    S.millSel = S.search.sawmills.length ? S.search.sawmills[0].i : null;   // best score first
     $("#f-mill-other-wrap").classList.toggle("hidden", S.search.sawmills.length > 0);
-    if (!S.search.sawmills.length) $("#f-mill").value = OTHER;
     $("#search-warnings").innerHTML = S.search.warnings.map((w) => `<div class="warn">⚠️ ${esc(w)}</div>`).join("");
-    $("#mill-count").textContent = `${S.search.sawmills.length} named sawmills, nearest by truck first · ${S.search.method}`;
+    fillMillSelect();
     S.maxStep = 3;
     goStep(3);
   } catch (e) {
@@ -356,42 +416,135 @@ async function runSearch() {
   }
 }
 
+function sortedMills() {
+  const list = [...S.search.sawmills];
+  if ($("#f-mill-sort").value === "km") list.sort((a, b) => a.road_km - b.road_km);
+  return list;
+}
+
+function fillMillSelect() {
+  const opts = sortedMills().map((m) => ({ value: m.i, label: `${m.name}${m.city ? " · " + m.city : ""} — ${fmt(m.road_km)} km · score ${fmt(m.score)}` }));
+  opts.push({ value: OTHER, label: "Enter my own regional supplier…" });
+  fillSelect($("#f-mill"), opts, S.millSel ?? OTHER);
+  if (S.millSel == null) $("#f-mill").value = OTHER;
+}
+
+function selectMill(i) {
+  S.millSel = i;
+  $("#f-mill").value = i;
+  $("#f-mill-other-wrap").classList.add("hidden");
+  drawMills(true);
+}
+
 function drawMills(keepView = false) {
   if (!S.search) return;
+  const all = sortedMills();
+  const shown = all.filter((m) => m.score >= HEAT.min);
+  const val = scaler(all, HEAT.metric), sval = scaler(all, "score");
+  $("#heat-lo").textContent = fmt(val.lo);
+  $("#heat-hi").textContent = fmt(val.hi);
+  const hidden = all.length - shown.length;
+  $("#mill-count").textContent = `${all.length} sawmills${hidden ? ` · ${hidden} below score ${HEAT.min} hidden` : ""}`;
   const list = $("#mill-list");
-  list.innerHTML = S.search.sawmills.map((m, i) => `
-    <div class="mill ${i === S.millIndex ? "sel" : ""}" data-i="${i}" style="animation-delay:${Math.min(i, 12) * 35}ms">
-      <div class="rank">${i + 1}</div>
-      <div class="info"><b title="${esc(m.name)}">${esc(m.name)}</b><span>${esc(m.city || m.source)}${m.price ? " · " + eur(m.price) + "/m³" : ""}</span></div>
-      <div class="km num">${fmt(m.road_km)} km</div>
-    </div>`).join("") || '<div class="empty">No sawmills found. Choose "Enter my own regional supplier".</div>';
-  $$(".mill", list).forEach((el) => el.addEventListener("click", () => {
-    S.millIndex = +el.dataset.i;
-    $("#f-mill").value = S.millIndex;
-    $("#f-mill-other-wrap").classList.add("hidden");
-    drawMills(true);
-  }));
+  list.innerHTML = shown.map((m, k) => `
+    <div class="mill ${m.i === S.millSel ? "sel" : ""}" data-i="${m.i}" style="animation-delay:${Math.min(k, 12) * 30}ms">
+      <div class="score-pill" style="background:${heatCSS(sval(m))}">${fmt(m.score)}</div>
+      <div class="info"><b title="${esc(m.name)}">${esc(m.name)}</b><span>#${m.rank} · ${esc(m.city || m.source)}${m.pays_off ? "" : " · costs more than it saves"}</span></div>
+      <div class="km num">${fmt(m.road_km)} km<small>${sign(m.net_eur_per_m3)} €/m³</small></div>
+    </div>`).join("") || '<div class="empty">No sawmills to show. Lower the minimum score, or choose "Enter my own regional supplier".</div>';
+  $$(".mill", list).forEach((el) => el.addEventListener("click", () => selectMill(+el.dataset.i)));
   const sel = $(".mill.sel", list);
   if (sel && keepView) sel.scrollIntoView({ block: "nearest", behavior: "smooth" });
 
   const { map, layer } = getMap("map-mills");
   layer.clearLayers();
   const w = S.search.workshop;
-  const pts = [[w.lat, w.lon]];
+  const heatPts = shown.map((m) => ({ lat: m.lat, lon: m.lon, v: val(m) }));
+  if (!HEAT.layer) HEAT.layer = new ScoreHeat(heatPts, { radiusKm: HEAT.radiusKm, opacity: HEAT.opacity }).addTo(map);
+  else HEAT.layer.update(heatPts, { radiusKm: HEAT.radiusKm, opacity: HEAT.opacity });
   L.marker([w.lat, w.lon], { icon: pin("ws"), zIndexOffset: 1000 }).bindPopup(`<b>Your workshop</b><br>${esc(w.label)}`).addTo(layer);
-  S.search.sawmills.forEach((m, i) => {
-    const isSel = i === S.millIndex;
-    const mk = L.marker([m.lat, m.lon], { icon: isSel ? pin("reg") : dot(false), zIndexOffset: isSel ? 900 : 0 })
-      .bindPopup(`<b>${esc(m.name)}</b><br>${esc(m.city)}<br>${fmt(m.road_km)} km by truck`).addTo(layer);
-    mk.on("click", () => { S.millIndex = i; $("#f-mill").value = i; drawMills(true); });
-    if (i < 12) pts.push([m.lat, m.lon]);
+  const pts = [[w.lat, w.lon]];
+  shown.forEach((m) => {
+    const isSel = m.i === S.millSel;
+    if (!isSel && !HEAT.points) return;
+    const mk = L.marker([m.lat, m.lon], { icon: isSel ? pin("reg") : scoreDot(val(m)), zIndexOffset: isSel ? 900 : 0 })
+      .bindPopup(`<b>${esc(m.name)}</b><br>${esc(m.city)}<br>Score <b>${fmt(m.score)}</b> (#${m.rank}) · ${fmt(m.road_km)} km<br>Distance ${fmt(m.parts.distance)} · Cost ${fmt(m.parts.cost)} · Contact ${fmt(m.parts.contact)}`)
+      .addTo(layer);
+    mk.on("click", () => selectMill(m.i));
+    pts.push([m.lat, m.lon]);
   });
-  const m = S.search.sawmills[S.millIndex];
-  if (m) {
-    const line = L.polyline([[w.lat, w.lon], [m.lat, m.lon]], { color: "#2e7d4a", weight: 3, dashArray: "6 8" }).addTo(layer);
-    line.bringToBack();
-  }
-  if (!keepView) map.fitBounds(pts, { padding: [40, 40], maxZoom: 11 });
+  const m = S.search.sawmills.find((x) => x.i === S.millSel);
+  if (m) L.polyline([[w.lat, w.lon], [m.lat, m.lon]], { color: "#12331f", weight: 2.5, dashArray: "6 8" }).addTo(layer);
+  if (!keepView) map.fitBounds(pts.length > 1 ? pts : [[w.lat - .5, w.lon - .5], [w.lat + .5, w.lon + .5]], { padding: [30, 30], maxZoom: 11 });
+}
+
+function setupHeatControls() {
+  const upd = () => {
+    HEAT.metric = $("#h-metric").value;
+    HEAT.radiusKm = +$("#h-radius").value;
+    HEAT.opacity = +$("#h-opacity").value / 100;
+    HEAT.min = +$("#h-min").value;
+    HEAT.points = $("#h-points").checked;
+    $("#h-radius-v").textContent = `${HEAT.radiusKm} km`;
+    $("#h-opacity-v").textContent = `${Math.round(HEAT.opacity * 100)} %`;
+    $("#h-min-v").textContent = HEAT.min;
+    ["h-radius", "h-opacity", "h-min"].forEach((id) => { const r = $("#" + id); r.style.setProperty("--p", `${((r.value - r.min) / (r.max - r.min)) * 100}%`); });
+    drawMills(true);
+  };
+  ["h-metric", "h-radius", "h-opacity", "h-min", "h-points"].forEach((id) => $("#" + id).addEventListener("input", upd));
+  $("#f-mill-sort").addEventListener("change", () => { fillMillSelect(); drawMills(true); });
+  $("#score-help-btn").addEventListener("click", () => $("#score-help").classList.toggle("hidden"));
+  upd();
+}
+
+/* ---------------- result: score card ---------------- */
+function renderScore(r) {
+  const sc = r.score, box = $("#score-card");
+  if (!sc) { box.innerHTML = ""; return; }
+  const C = 2 * Math.PI * 54, v = sc.score / 100, isBest = sc.rank === 1, ringV = scaler(sc.points, "score")(sc);
+  const parts = [["distance", "Distance & CO₂", `${fmt(r.regional.km)} km by truck`], ["cost", "Cost incl. climate", `${sign(sc.net)} €/m³ net`], ["contact", "Contact", sc.parts.contact ? "website / own list" : "no website known"]];
+  box.innerHTML = `
+    <div class="score-card">
+      <div class="card">
+        <h3>WoodMiles score</h3>
+        <p class="sub">How ${esc(r.regional.name)} compares with every sawmill found around your workshop.</p>
+        <div class="score-top">
+          <svg class="score-ring" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="#eef1ef" stroke-width="14"/>
+            <circle class="fg" id="score-fg" cx="66" cy="66" r="54" fill="none" stroke="${heatCSS(ringV)}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 66 66)"/>
+            <text x="66" y="66" text-anchor="middle" font-size="32" font-weight="700" fill="#12331f" id="score-num">0</text>
+            <text x="66" y="88" text-anchor="middle" font-size="12" fill="#6b786f">of 100</text></svg>
+          <div class="score-rank"><b>Rank ${sc.rank} of ${sc.total}</b>${isBest ? "The best-scoring sawmill in this search." : `Best match: ${esc(sc.best.name)} (${fmt(sc.best.score)})`}</div>
+        </div>
+        ${parts.map(([k, label, sub]) => `<div class="part-row"><div>${label} · ${Math.round(sc.weights[k] * 100)} %<small>${sub}</small></div><div class="track"><div class="fill" data-w="${sc.parts[k]}" style="background:linear-gradient(90deg,var(--forest-400),var(--forest-600))"></div></div><b>${fmt(sc.parts[k])}</b></div>`).join("")}
+        <div class="best-note ${isBest ? "top" : ""}">${isBest ? "★ You picked the top-ranked sawmill." : `Want the best match? <button class="link-btn" id="try-best">Compare ${esc(sc.best.name)} →</button>`}</div>
+      </div>
+      <div class="card" style="padding:14px">
+        <div class="map score" id="map-score"></div>
+        <div class="heat-legend"><span>Lowest ${fmt(Math.min(...sc.points.map((p) => p.score)))}</span><i class="grad"></i><span>Highest ${fmt(sc.best.score)}</span><span class="spacer"></span><span>Your pick is the green pin</span></div>
+      </div>
+    </div>`;
+  const num = $("#score-num");
+  const t0 = performance.now();
+  const tick = (t) => { const k = Math.min(1, (t - t0) / 1200); num.textContent = fmt(sc.score * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  setTimeout(() => {
+    $("#score-fg").style.strokeDashoffset = C * (1 - v);
+    $$(".part-row .fill", box).forEach((f) => (f.style.width = `${f.dataset.w}%`));
+  }, 150);
+  const tb = $("#try-best");
+  if (tb) tb.onclick = () => { S.millSel = sc.best.i; $("#f-mill").value = sc.best.i; runCompare(); };
+
+  if (S.maps["map-score"]) { S.maps["map-score"].map.remove(); delete S.maps["map-score"]; }
+  const { map, layer } = getMap("map-score");
+  const sv = scaler(sc.points, "score");
+  new ScoreHeat(sc.points.map((p) => ({ lat: p.lat, lon: p.lon, v: sv(p) })), { radiusKm: 10, opacity: .85 }).addTo(map);
+  const w = r.workshop;
+  L.marker([w.lat, w.lon], { icon: pin("ws"), zIndexOffset: 1000 }).bindPopup("Your workshop").addTo(layer);
+  sc.points.forEach((p) => {
+    L.marker([p.lat, p.lon], { icon: p.chosen ? pin("reg") : scoreDot(sv(p)), zIndexOffset: p.chosen ? 900 : 0 })
+      .bindPopup(`<b>${esc(p.name)}</b><br>Score ${fmt(p.score)}`).addTo(layer);
+  });
+  map.fitBounds([[w.lat, w.lon], ...sc.points.map((p) => [p.lat, p.lon])], { padding: [20, 20], maxZoom: 11 });
 }
 
 async function runCompare() {
@@ -400,7 +553,7 @@ async function runCompare() {
   if ($("#f-mill").value === OTHER && !custom) return toast("Enter the location of your regional supplier.", true);
   loading(true, "Calculating your result", ["Routing both trucks…", "Applying UBA emission factors…", "Pricing the CO₂ in euros…"]);
   try {
-    const [res] = await Promise.all([api("compare", d, custom ? 0 : S.millIndex, custom), sleep(900)]);
+    const [res] = await Promise.all([api("compare", d, custom ? 0 : S.millSel, custom), sleep(900)]);
     S.result = res;
     S.init.history = [{ material: res.material, volume: res.volume, from: res.current.location, regional: res.regional.name, co2_saved: res.co2_saved, pays_off: res.pays_off, when: "just now" }, ...(S.init.history || [])];
     S.maxStep = 4;
@@ -440,6 +593,8 @@ function renderResult(r) {
       ${kpi("euro", `CO₂ cost saved · today`, "k3", `at ${eur(r.p_market)} per tonne (BEHG)`)}
       ${kpi("globe", `Climate cost saved · UBA`, "k4", `at ${eur(r.p_climate)} per tonne`)}
     </div>
+
+    <div id="score-card"></div>
 
     <div class="grid" style="grid-template-columns: 1.15fr 1fr; margin-top:18px">
       <div class="card">
@@ -525,6 +680,7 @@ function renderResult(r) {
   L.marker([r.regional.lat, r.regional.lon], { icon: pin("reg") }).bindPopup(`<b>Regional: ${esc(r.regional.name)}</b><br>${fmt(r.regional.km)} km`).addTo(layer);
   map.fitBounds(cur.getBounds().extend(reg.getBounds()), { padding: [30, 30] });
   setTimeout(() => { map.invalidateSize(); animateLine(cur); animateLine(reg); }, 250);
+  renderScore(r);
 }
 
 function kpi(icon, label, id, foot) {

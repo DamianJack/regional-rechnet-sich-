@@ -214,10 +214,41 @@
           <div>
             <div class="field"><label>Regional sawmill to compare</label><select class="select" id="f-mill"></select></div>
             <div class="field hidden" id="f-mill-other-wrap"><label>Your own regional supplier</label><input class="input" id="f-mill-other" placeholder="Town or address, e.g. Ochsenfurt"></div>
-            <div class="small muted" style="margin:-6px 0 10px" id="mill-count"></div>
+            <div class="row" style="margin:-4px 0 10px">
+              <span class="small muted" id="mill-count"></span><span class="spacer"></span>
+              <select class="select select-sm" id="f-mill-sort"><option value="score">Best score first</option><option value="km">Nearest first</option></select>
+            </div>
             <div class="mill-list" id="mill-list"></div>
           </div>
-          <div><div class="map" id="map-mills"></div></div>
+          <div>
+            <div class="heat-bar">
+              <div class="hb-item" style="flex:1.4"><label>Colour by</label>
+                <select class="select select-sm" id="h-metric">
+                  <option value="score">WoodMiles score</option>
+                  <option value="distance">Distance &amp; CO₂</option>
+                  <option value="cost">Cost incl. climate</option>
+                </select></div>
+              <div class="hb-item"><label>Radius <b id="h-radius-v">10 km</b></label><input type="range" id="h-radius" min="3" max="20" step="1" value="10"></div>
+              <div class="hb-item"><label>Opacity <b id="h-opacity-v">85 %</b></label><input type="range" id="h-opacity" min="20" max="100" step="5" value="85"></div>
+              <div class="hb-item"><label>Min. score <b id="h-min-v">0</b></label><input type="range" id="h-min" min="0" max="90" step="5" value="0"></div>
+              <label class="hb-check"><input type="checkbox" id="h-points" checked> Points</label>
+            </div>
+            <div class="map heat" id="map-mills"></div>
+            <div class="heat-legend">
+              <span>Lowest <b id="heat-lo">–</b></span><i class="grad"></i><span>Highest <b id="heat-hi">–</b> in this search</span>
+              <span class="spacer"></span>
+              <button class="link-btn" id="score-help-btn">How is the score calculated?</button>
+            </div>
+            <div class="score-help hidden" id="score-help">
+              Every sawmill gets a <b>WoodMiles score from 0 to 100</b>, worked out from your own comparison:
+              <ul>
+                <li><b>45 % Distance &amp; CO₂</b>: fewer truck kilometres means less CO₂ (100 at 0 km, 0 at 1.5 × the search radius).</li>
+                <li><b>45 % Cost</b>: the price difference plus the climate cost saved, in € per m³ (50 = break even, 100 = the full CO₂ saving on top).</li>
+                <li><b>10 % Contact</b>: a website is known, or the sawmill is on your own supplier list.</li>
+              </ul>
+              Each blob on the map has the colour of <b>that sawmill's own score</b>, from blue (lowest in this search) to red (highest), so a crowd of weak sawmills never turns red.
+            </div>
+          </div>
         </div>
         <div class="wz-actions"><button class="btn btn-ghost" data-back>← Back</button><button class="btn btn-primary btn-lg" id="btn-compare">Calculate result →</button></div>
       </div>

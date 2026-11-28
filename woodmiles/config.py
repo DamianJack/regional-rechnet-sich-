@@ -46,7 +46,7 @@ HTTP_TIMEOUT_S = 30
 # --- Defaults ----------------------------------------------------------------
 ROAD_DETOUR_FACTOR = 1.3          # fallback: straight-line km x 1.3 ~ road km
 DEFAULT_SEARCH_RADIUS_KM = 100    # where we look for regional sawmills
-MAX_CANDIDATES = 25               # sawmills sent to the routing matrix
+MAX_CANDIDATES = 60               # sawmills sent to the routing matrix (one request)
 REGIONAL_THRESHOLD_KM = 100       # "regional" = closer than this (badge)
 DEFAULT_TRANSPORT_MODE = "truck_articulated"
 DEFAULT_MARKET_PRICE_ID = "behg_2026_max"

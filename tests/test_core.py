@@ -36,3 +36,21 @@ def test_badge_share():
     df = pd.DataFrame({"annual_volume_m3": [60, 15, 10, 20], "road_km": [45, 80, 950, 60]})
     assert regional_share(df, 100) == pytest.approx(95 / 105 * 100)
     assert "90 %" in badge_svg(90.4, 100)
+
+
+def test_scoring_ranks_closer_and_contactable_first():
+    from woodmiles.scoring import score_sawmills
+    mills = [
+        {"name": "Far", "road_km": 90, "website": ""},
+        {"name": "Near", "road_km": 18, "website": ""},
+        {"name": "Near+web", "road_km": 18, "website": "https://example.org"},
+    ]
+    ranked = score_sawmills(mills, current_km=1116, tonnes=28.2, g_per_tkm=100.5, volume_m3=60,
+                            current_price=480, regional_price=495, climate_eur_per_t=350, radius_km=100)
+    assert [m["name"] for m in ranked] == ["Near+web", "Near", "Far"]
+    near = ranked[1]
+    assert near["parts"]["distance"] == pytest.approx(100 * (1 - 18 / 150), abs=0.1)
+    # net benefit: -15 EUR/m3 price difference + 18.16 EUR/m3 CO2 saving at 350 EUR/t
+    assert near["net_eur_per_m3"] == pytest.approx(3.15, abs=0.05)
+    assert near["pays_off"] and all(0 <= m["score"] <= 100 for m in ranked)
+    assert [m["rank"] for m in ranked] == [1, 2, 3]

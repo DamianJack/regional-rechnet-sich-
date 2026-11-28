@@ -30,7 +30,9 @@ from woodmiles import config, emissions  # noqa: E402
 from woodmiles.badge import badge_svg, regional_share  # noqa: E402
 from woodmiles.data_loader import load_co2_prices, load_emission_factors, load_materials  # noqa: E402
 from woodmiles.geo import geocode  # noqa: E402
-from woodmiles.pipeline import Inputs, PipelineError, collect_web_data, compare_suppliers, summary_text  # noqa: E402
+from woodmiles.pipeline import (Inputs, PipelineError, collect_web_data, compare_suppliers,  # noqa: E402
+                                summary_text, validate_inputs)
+from woodmiles.scoring import WEIGHTS, score_sawmills  # noqa: E402
 from woodmiles.routing import truck_distances, truck_route  # noqa: E402
 from woodmiles.sawmills import find_regional_sawmills  # noqa: E402
 
@@ -251,12 +253,28 @@ class Api:
             "website": _clean(r["website"]) or "", "source": r["source"], "osm_url": _clean(r["osm_url"]) or "",
             "price": _clean(r["price_eur_per_m3"]),
         } for i, r in c.iterrows()]
+        mills = self._score(inp, mills)
         return {
             "workshop": {"label": web.workshop.label, "lat": web.workshop.lat, "lon": web.workshop.lon},
             "supplier": {"label": web.current_supplier.label, "lat": web.current_supplier.lat,
                          "lon": web.current_supplier.lon},
             "sawmills": mills, "method": web.distance_method, "warnings": web.warnings,
+            "weights": WEIGHTS,
         }
+
+    def _score(self, inp: Inputs, mills: list) -> list:
+        """WoodMiles score (0-100) and rank for every sawmill, from this comparison's numbers."""
+        if not mills:
+            return []
+        params = validate_inputs(inp)
+        cur = truck_route(self._web.current_supplier.latlon, self._web.workshop.latlon, self._key())
+        s = self._settings()
+        return score_sawmills(
+            mills, current_km=cur.km, tonnes=params["annual_tonnes"], g_per_tkm=params["g_per_tkm"],
+            volume_m3=inp.annual_volume_m3, current_price=inp.current_price_eur_per_m3,
+            regional_price=inp.regional_price_eur_per_m3 if inp.regional_price_eur_per_m3 is not None
+            else inp.current_price_eur_per_m3,
+            climate_eur_per_t=float(s["climate_price"]), radius_km=inp.search_radius_km)
 
     # ---------------- comparison: result ------------------------------------------------
     @safe
@@ -297,8 +315,29 @@ class Api:
             "p_market": res.market_price_eur_per_t, "p_climate": res.climate_cost_eur_per_t,
             "summary": summary_text(res), "csv": res.to_dataframe().to_csv(index=False),
         }
+        out["score"] = self._result_score(inp, int(sawmill_index), res, override is not None)
         self._remember(out)
         return out
+
+    def _result_score(self, inp, index, res, custom):
+        """Score and rank of the chosen sawmill among all candidates, for the result page."""
+        c = self._web.candidates
+        mills = [] if c.empty else [{"i": i, "name": r["name"], "lat": float(r["lat"]), "lon": float(r["lon"]),
+                                     "road_km": float(r["road_km"]), "website": _clean(r["website"]) or "",
+                                     "source": r["source"]} for i, r in c.iterrows()]
+        if custom:
+            mills.append({"i": "custom", "name": res.regional.name, "lat": res.regional.lat,
+                          "lon": res.regional.lon, "road_km": res.regional.route.km, "website": "",
+                          "source": "Own list"})
+        ranked = self._score(inp, mills)
+        chosen = next((m for m in ranked if m["i"] == ("custom" if custom else index)), None)
+        if chosen is None:
+            return None
+        return {"score": chosen["score"], "rank": chosen["rank"], "total": len(ranked), "parts": chosen["parts"],
+                "net": chosen["net_eur_per_m3"], "weights": WEIGHTS,
+                "best": {"name": ranked[0]["name"], "score": ranked[0]["score"], "i": ranked[0]["i"]},
+                "points": [{"lat": m["lat"], "lon": m["lon"], "score": m["score"], "name": m["name"],
+                            "chosen": m is chosen} for m in ranked]}
 
     def _remember(self, r):
         hist = self._history()
